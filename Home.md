@@ -40,7 +40,6 @@
 
 ### Architecture Overview
 ![Architecture Overview](http://www.ralfyang.net/Foswiki/pub/Main/TheZinst/zinst_architecture_pub.png)
-
 ### How to install
 ```
 sh ./install.sh
