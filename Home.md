@@ -1,7 +1,9 @@
 * [*Link: zinst packages repository in github*](https://github.com/goody80/Zinst_packages)
+* Feel free to contact me if you have any Question :) (한국어 지원)
 * Contact: goody80762@gmail.com or ralf.yang@gsshop.com
+* http://ralfyang.tistory.com/
 
-* You just can download an archive file as this link - [Download Starters package file on Dropbox](http://m-gs.kr/8Yq)
+* You just can download an archive file as this link - [Download Starters package file on dropox.com ](http://m-gs.kr/8Yq)
 
 # Zinst
 ## What is the Zinst ?
@@ -12,7 +14,7 @@
 * For the centralized package manage & distributed systems
   * Centralized control:
     * Install the Package to the destination server 
-      * *ex) zinst install apache_server-1.0.1.zinst apache_conf-1.0.1.zinst -h web0[1-9]* 
+      * *ex) zinst install apache_server-1.0.1.zinst apache_conf-1.0.1.zinst -h web0[1-7,9]* 
     * list-up the package in each server 
       * *ex) zinst ls*
     * list-up the file of package in each server 
@@ -44,7 +46,7 @@
 
 
 ### Architecture Overview
-![Architecture Overview](http://www.ralfyang.net/Foswiki/pub/Main/TheZinst/zinst_architecture__pub.png)
+![Architecture Overview](http://cfile21.uf.tistory.com/original/2279A34252EF609A0C2519)
 
 
 ### How to install
@@ -219,3 +221,4 @@ zinst help						: Detail view the help
 === For more detail: http://twiki.gsenext.com/bin/view/Main/TheZinst ===
 
 </pre>
+
