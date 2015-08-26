@@ -49,6 +49,15 @@ $ zinst start vipctl -h 192.168.1.1[01-10]
 
 ## 시작하기
 ### Download & install
+* zinst는 두가지 형태로 설치가 가능합니다.
+* 쉬운 구성 설치를 위해 github.io를 repository화 하여 사용이 가능합니다.
+```
+curl -sL bit.do/online-install | sh
+```
+* 위와 같이 설치 진행 시, sudo package가 필요하여 yum을 통해 자동 설치 진행 됩니다.
+ * RedHat계열의 OS의 경우, yum을 통한 sudo 설치가 가능하나, Ubuntu 또는 Darwin의 경우는 그에 맞게 설치 command를 수정 하여 진행 해야 합니다.
+ * 참고로, zinst 자체는 bash가 설치 된 모든 Linux, Unix 등에서 사용이 가능하나, 작업을 위한 일부 명령어(curl, bc, awk, sed, echo, printf, tar)는 OS 및 해당 명령어의 Version에 따라 다르게 출력 될 수 있습니다.
+
 ### zinst help
 ### self-config
 
