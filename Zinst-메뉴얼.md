@@ -43,8 +43,18 @@ $ zinst start vipctl -h 192.168.1.1[01-10]
 * ip범위 또는 host명의 범위(예 web101.test.com ~ web110.test.com)를 정규표현식 형태로 입력받아 수많은 서버 장비를 관리 할 수 있습니다.
 * 마찬가지로 다양한 서버군에 대해 file의 복사, Daemon의 stop/start/restart 등을 수행 할 수 있으며, Crontab의 확인/수정, 특정 작업을 위해 제작한 스크립트를 패키지화 하여 설치/제거/설정변경 등을 수행 할 수 있습니다.
 * 일련의 모든 작업은 history에 기록이 되어 작업 tracking이 가능합니다.
-
-
+* zinst는 Puppet이나 chef 처럼 시스템 Orchestration을 위해 만들어졌으나, 복잡한 설치등이 동반되지 않음으로, yum, rpm, puppet,chef, docker 등과 함께 사용 할 수 있습니다. 
+* 쉽게 말해서 사람이 하는 일련의 작업을 Zinst package라는 형태로 wrapping하여 처리한다고 이해 하시면 됩니다.
+* Enterprise system의 운영을 위해서는, 심플한 구성의 Infrastructure, 각 요소에 대한 자체 검증, 정규화를 기반으로한 시스템구축이 기본적으로 선행되어야 합니다.
+* 이에 따라, 자체 검증 및 최적화된 application을 package 형태로 제작하여 내제화 하고, 중앙에서 전체 시스템을 총괄하여 관리 할 수 있는 방향으로 관리 형태를 일원화 할 수 있게 됩니다.
+* Zinst Package 구성에는 set값을 별도로 할당 할 수 있습니다. 즉 하나의 package로 다양한 구성의 적용이 가능합니다.
+* 예를 들어, Apache를 설치 시, `httpd_server` package를 사용하여 설치 할 수 있으며, 설치와 동시에 `set`값을 변경하여 구성을 달리 할 수 있습니다.
+```
+zinst i httpd_server \
+-set httpd_server.DocumentRoot=/data/src/html \
+-set httpd_server.hostname=www.ralfyang.com \
+-set httpd_server.port=8080
+```
 
 
 ## 시작하기
@@ -69,13 +79,253 @@ $ install.sh
 ### zinst help
 * zinst는 별도의 `man-page`가 없습니다. 이는 zinst 명령어의 확산성을 위한 사상에서 시작합니다.
 * A라는 서버에 zinst 명령을 통해 B라는 서버로 작업을 수행 시, `zinst` file은 자동으로 B 서버에 복제가 되어 업무를 수행합니다.
+* 따라서 불필요한, file 및 config는 별도로 생성하지 않고, 오직 zinst 파일 하나에 모든것을 담아야 합니다.
+* 이는, 리눅스 시스템 관리의 편의를 위해 command 형태로 유용하게 사용되기 위해 고안된 방법입니다.
+* 반복적인 명령어 작업 등을 package화 하여 설치 실행 등을 수행하기 위해서는, 디렉토리 구조, default 작업 환경등의 셋팅을 위해 `server_default_setting`이라는 package를 설치하여, 시스템 초기 구성을 진행 할 수 있습니다.
+```
+zinst i server_default_setting -stable
+```
+* zinst는 `man-page` 대신, 자체 manual을 command를 통해 확인 할 수 있습니다.
+```
+$ zinst
 
+------------------------------------------------------------------------------------------------------ 
+	zinst	[Command]	[Option Types]		[Target Names]	[-h or -H]	[Targe Host] 
+------------------------------------------------------------------------------------------------------ 
+		 ssh		[Command]						*Host requires	  
+...................................................................................................... 
+		 mcp		[local-files]		[Destination DIR]		*Host requires 
+------------------------------------------------------------------------------------------------------ 
+		 install				[Package]   
+				[-same]			[Package]	  
+				[-downgrade]		[Package]	  
+				[-stable]		[Package without version]	  
+		 remove					[Package]	  
+				[-force]		[Package]	  
+...................................................................................................... 
+		 list					[Blank for list-up] or [Package]  
+				[-files]		[Package] or [/DIR/File-name]	  
+				[-zicf]			[Package]	  
+				[-dep]			[Package]	  
+...................................................................................................... 
+		 sync		[-file]			[Save fie for the Package set sync]	  
+		 		[-url]			[Save fie from URL for the Package set sync]	  
+		 restore	[-file]			[Saved file_name]	  
+				[-igor]			* Not available yet 
+------------------------------------------------------------------------------------------------------ 
+		 set					[Blank for list-up]			  
+		 [Package]	-set 			[Package.option=value]  
+------------------------------------------------------------------------------------------------------ 
+		 start/stop/restart			[Daemon_name]	  
+		 on/off					[Daemon_name]	  
+...................................................................................................... 
+		 crontab	[-e] or [-l]					  
+------------------------------------------------------------------------------------------------------ 
+		 find		[Blank for list-up] or [Package]	 
+		 getset		[Package with version exactly]			 
+------------------------------------------------------------------------------------------------------ 
+		 track		[Blank for list-up]			 
+				[Package or hostname]		 
+				[Package or hostname]	[-file] 	 
+				[Package or hostname]	[-file=Export_File_name]	 
+				"user" or "sudo_user"	 
+				[User_Package_name]	[-file] 	 
+				[User_Package_name]	[-file=Export_File_name]	 
+------------------------------------------------------------------------------------------------------ 
+		 history	[Number of Range] 
+...................................................................................................... 
+		 -pass		Option for Multi-host password automation
+		 self-config	ip=x.x.x.x host=xxx.xxx.xxx dir=xxx
+		 self-update			 
+		 -version			 
+		 *, help		 
+------------------------------------------------------------------------------------------------------ 
+ -h is target host, -H is targe file of hostlist 
+ ex) zinst i sample_a sample_b -stable -set sample_a.key=111 -H ./server_list.txt 
+ ex) zinst i sample-1.0.0.zinst -h web01.news.kr[1,3] web[03-12].news[1,3] 
+------------------------------------------------------------------------------------------------------ 
+ * Current zinst setup: [ Repo: http://goody80.github.io/Zinst_packages - goody80.github.io/Zinst_packages ], [ ROOT-DIR: /data ]
+------------------------------------------------------------------------------------------------------ 
+```
+
+* 좀 더 상세한 설명을 위해서는 `-help` option을 사용 할 수 있습니다.
+```
+$ zinst -help
+
+------------------------------------------------------------------------------------------------------ 
+	zinst	[Command]	[Option Types]		[Target Names]	[-h or -H]	[Targe Host] 
+------------------------------------------------------------------------------------------------------ 
+ + For remote work 
+ 
+  - Remote control: You can send a command to seperated hosts 
+		 ssh		[Command]						*Host requires	  
+...................................................................................................... 
+ 
+  - File copy to remote: You can send a file(s) to seperated hosts(mcp = Multi CoPier) 
+		 mcp		[local-files]		[Destination DIR]		*Host requires 
+ 
+------------------------------------------------------------------------------------------------------ 
+ + For Package 
+ 
+  - Package manage: You can install/remove a package as under the command 
+		 install				[Package]   
+				[-same]			[Package]	  
+				[-downgrade]		[Package]	  
+				[-stable]		[Package without version for latest package]	  
+		 remove					[Package]	  
+				[-force]		[Package]	  
+...................................................................................................... 
+ 
+  - Package view: You can see an installed packages/files/index & dependency 
+		 list					[Blank for list-up]	  
+				[-files]		[Package]	  
+				[-files]		[/Dir/File-name]	  
+				[-zicf]			[Package]	  
+				[-dep]			[Package]	  
+...................................................................................................... 
+ 
+  - Package sync: You can try a sync the package set by a save file	ex) ~/z/save/zinst-* 
+		 sync		[-file]			[Save fie for the Package set sync]	  
+		 		[-url]			[Save fie from URL for the Package set sync]	  
+  - Package restore: You can restore the package set by a save file for restore	ex) ~/z/save/zinst-* 
+		 restore	[-file]			[Saved file_name]	  
+				[-igor]			* Not available yet 
+ 
+------------------------------------------------------------------------------------------------------ 
+ + For Configuration 
+ 
+  - Configuration: Zinst can helps to configure the setup without manual modify the Conf-file 
+		 set					[Blank for list-up]			  
+							[Package.option=value]			  
+ 
+  - Configuration with Install: Configure the setup with the package install 
+		 [Package]	-set 			[Package.option=value]  
+ 
+------------------------------------------------------------------------------------------------------ 
+ + For System manage 
+ 
+  - Daemon control: You can control the daemon from the /etc/init.d/ directory 
+		 start/stop/restart			[Daemon_name]	  
+		 on/off					[Daemon_name]	  
+...................................................................................................... 
+ 
+  - Crontab manage: You can touch the cron schduler by zinst 
+		 crontab	[-e]						  
+				[-l] 
+ 
+------------------------------------------------------------------------------------------------------ 
+ + For install available package find 
+ 
+  - Package find 
+		 find		[Blank for list-up]			 
+				[Package]		 
+ 
+------------------------------------------------------------------------------------------------------ 
+ + For tracking the released package 
+ 
+  - Track the package 
+		 track		[Blank for list-up]			 
+				[Package or hostname]		 
+				[Package or hostname]	[-file] 	 
+				[Package or hostname]	[-file=Export_File_name]	 
+				"user" or "sudo_user"	 
+				[User_Package_name]	[-file] 	 
+				[User_Package_name]	[-file=Export_File_name]	 
+------------------------------------------------------------------------------------------------------ 
+ + View history 
+ 
+		 history	[Number of Range] 
+...................................................................................................... 
+ 
+		 -pass					 Option for Multi-host password automation
+		 self-update			 
+		 self-config	ip=x.x.x.x host=xxx.xxx.xxx			 
+		 -version			 
+ 
+		 *, help		 
+------------------------------------------------------------------------------------------------------ 
+ -h is target host, -H is targe file of hostlist 
+ ex) zinst i sample-1.0.0.zinst -h web01.news.kr[1,3]  web[03-12].news[1,3] 
+ ex) zinst i sample-1.0.0.zinst -H ./server_list.txt 
+------------------------------------------------------------------------------------------------------ 
+ 
+ 
+ 
+Example)
+zinst ssh 'cat /etc/hosts;pwd' -h web[01-09].test.com	: Send a command to seperated hosts 
+ 
+zinst mcp ./test.* /data/var/ -h web[01-09].test.com 	: File copy to seperated hosts 
+ 
+zinst install hwconfig -stable			: for package apply as a latest version automatically 
+ 
+zinst install hwconfig-1.0.2.zinst -same		: for overwrite the package as a same version 
+zinst i hwconfig-1.0.2.zinst -downgrade			: for downgrade the package as a lower version 
+ 
+zinst list -files hwconfig				: list-up file of the hwconfig package 
+zinst ls -files /data/bin/hwconfig			: find a package as a file 
+zinst list -zicf hwconfig				: see the index file of package 
+zinst ls -dep hwconfig 					: package dependency check 
+ 
+zinst set						: list-up of zinst current setups 
+zinst set hwconfig.nameserver1=1.1.1.1			: change the setup nameserver1=1.1.1.1 to the hwconfig 
+ 
+zinst i hwconfig-1.0.2.zinst -set hwconfig.nameserver1=1.1.1.1 -set hwconfig.nameserver2=2.2.2.2 
+ : change the setup nameserver1=1.1.1.1 and nameserver2=2.2.2.2 to the hwconfig with package install 
+ 
+zinst restart httpd					: restart the httpd daemon by /etc/init.d/httpd file control 
+ 
+zinst crontab -l 					: list-up the crontab scheduler 
+zinst crontab -u root -l			: list-up the crontab scheduler for an user 
+zinst cront -e	 					: edit the crontab scheduler 
+ 
+zinst find						: list-up the available file for install 
+zinst find hwcon					: list-up the available file for install as you typed 
+ 
+zinst hist						: show the history 
+zinst hist 300						: show the 300 lines history 
+ 
+zinst self-update					: zinst command update( *Requires: Package dist server must has a zinst file) 
+zinst  self-config ip=x.x.x.x host=xxx.xxx.xxx	: you can change the configuration what you want
+ 
+zinst help						: Detail view the help 
+ 
+=== For more detail: https://github.com/goody80/Ralf_Dev ===
+ 
+
+```
 
 ### self-config
+* Default 구성으로 zinst repository는 github.io을 사용합니다. 하지만 서비스 운영을 위해 자체 Package를 생성 및 관리하기 위한 목적으로 자체 repository를 구축 할 수 있습니다.
+* 이때, repository의 변경을 위해 self-config가 사용됩니다.
+```
+$ zinst self-conf host=package.dist.test.com ip=192.168.10.1
+```
 
 ## 원격 시스템군 관리하기
 ### ssh with zinst
+* 앞서 개요에서 설명한것과 같이 zinst는 복수개 이상의 대량의 서버군에 특정 명령어를 수행하고 관리하는 목적에 주안점을 두고 있습니다.
+* 따라서, 한줄의 명령으로 복수개 이상의 리눅스 시스템에 명령을 전달 할 수 있습니다
+```
+$ zinst ssh 'rm -f /data/tmp/*.log' -h 192.168.1.1[01-99] -H web_hosts.list
+```
+
 ### scp with zinst
+* 아래와 같이 간단한 명령어 한줄을 통해 원격지에 있는 서버군에 로컬 서버에 있는 파일을 뿌릴 수도 있습니다.
+```
+zinst mcp ./test/* /data/src/test/ -h 192.168.1.1[01-99]
+```
+***위 예제에서 확인되는 `-h` option을 통해 대상 host를 정규표현식 형태로 표현하여 적용이 가능하며, `-H` option을 통해 이미 구성된 host list를 적용 할 수 있습니다.***
+```
+$ cat ./web_hosts.list
+192.168.3.1
+192.168.3.2
+192.168.3.3
+192.168.3.4
+192.168.3.[6-10]
+192.168.[4,6].[1,2][0-9]
+```
+
+
 
 ## 패키지 설치 및 관리하기
 ### find
