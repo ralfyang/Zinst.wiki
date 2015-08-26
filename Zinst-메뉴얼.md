@@ -9,13 +9,20 @@ $ zinst ssh '/data/bin/hwconfig -c' -h 192.168.1.1[01-99]
 * Zinst는 리눅스 시스템 운영에 필수적으로 사용되는 명령어를 기반으로, 작업을 간단하게 처리 할 수 있도록 제작 되었습니다.
  * 예) Load-balancer에 해당 서버를 등록하기 위해 Virtual IP를 loopback으로 등록하는 작업
 ```
-$ zinst set vipctl.vips=192.168.2.10
+$ zinst set vipctl.vips=192.168.2.10 -set vipctl.name=DEFAULT
 $ zinst start vipctl
 
-$ ifconfig 
-lo:test1  Link encap:Local Loopback  
-          inet addr:192.168.10.100  Mask:255.255.255.255
+$ ifconfig lo:DEFAULT
+lo:DEFAULT Link encap:Local Loopback  
+          inet addr:192.168.2.10  Mask:255.255.255.255
           UP LOOPBACK RUNNING  MTU:65536  Metric:1
+
+$ zinst stop vipctl
+$ ifconfig lo:DEFAULT
+lo:DEFAULT Link encap:Local Loopback  
+          UP LOOPBACK RUNNING  MTU:65536  Metric:1
+
+
 ```
 * 위 예제와 같은 결과를 얻기 위해 직접 리눅스 명령어를 사용하게 된다면 많은 과정을 거치게 됩니다. 또한 해당 설정 내역에 관련하여 동적으로 관리가 힘들 수도 있습니다.
 * 위 내용과 같이 해당 리눅스 시스템에 구성되어있는 zinst set 값은 아래와 같이 확인이 가능 합니다.
