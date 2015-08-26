@@ -50,7 +50,7 @@ $ zinst start vipctl -h 192.168.1.1[01-10]
 * Zinst Package 구성에는 set값을 별도로 할당 할 수 있습니다. 즉 하나의 package로 다양한 구성의 적용이 가능합니다.
 * 예를 들어, Apache를 설치 시, `httpd_server` package를 사용하여 설치 할 수 있으며, 설치와 동시에 `set`값을 변경하여 구성을 달리 할 수 있습니다.
 ```
-zinst i httpd_server \
+$ zinst i httpd_server \
 -set httpd_server.DocumentRoot=/data/src/html \
 -set httpd_server.hostname=www.ralfyang.com \
 -set httpd_server.port=8080
@@ -83,7 +83,7 @@ $ install.sh
 * 이는, 리눅스 시스템 관리의 편의를 위해 command 형태로 유용하게 사용되기 위해 고안된 방법입니다.
 * 반복적인 명령어 작업 등을 package화 하여 설치 실행 등을 수행하기 위해서는, 디렉토리 구조, default 작업 환경등의 셋팅을 위해 `server_default_setting`이라는 package를 설치하여, 시스템 초기 구성을 진행 할 수 있습니다.
 ```
-zinst i server_default_setting -stable
+$ zinst i server_default_setting -stable
 ```
 * zinst는 `man-page` 대신, 자체 manual을 command를 통해 확인 할 수 있습니다.
 ```
@@ -312,7 +312,7 @@ $ zinst ssh 'rm -f /data/tmp/*.log' -h 192.168.1.1[01-99] -H web_hosts.list
 ### scp with zinst
 * 아래와 같이 간단한 명령어 한줄을 통해 원격지에 있는 서버군에 로컬 서버에 있는 파일을 뿌릴 수도 있습니다.
 ```
-zinst mcp ./test/* /data/src/test/ -h 192.168.1.1[01-99]
+$ zinst mcp ./test/* /data/src/test/ -h 192.168.1.1[01-99]
 ```
 ***위 예제에서 확인되는 `-h` option을 통해 대상 host를 정규표현식 형태로 표현하여 적용이 가능하며, `-H` option을 통해 이미 구성된 host list를 적용 할 수 있습니다.***
 ```
@@ -325,12 +325,62 @@ $ cat ./web_hosts.list
 192.168.[4,6].[1,2][0-9]
 ```
 
-
-
 ## 패키지 설치 및 관리하기
 ### find
+* 설치가 가능한 package 내역은 아래와 같이 `fine` command를 통해 해당 repository의 정보를 받아옵니다.
+```
+$ zinst find
+MariaDB_client-5.5.33.zinst
+MariaDB_server-5.5.33.zinst
+asciinema-1.1.1.zinst
+bzr_64-2.1.1.zinst
+centos_heartbeat_el5-1.0.1.zinst
+centos_mond_el5-1.0.0.zinst
+cloudera_flume_conf_zum-1.0.0.zinst
+cloudera_flume_master-0.9.4+25.40-1.zinst
+cloudera_flume_node-0.9.4+25.40-1.zinst
+.
+.
+.
+```
+
+* 특정 package에 대한 검색은 아래와 같습니다.
+```
+$ zinst find mysql
+gsshop_mysql_backup-1.0.2.zinst
+mysql_check_realtime_select-1.0.0.zinst
+mysql_check_slow_query-1.0.0.zinst
+mysql_client_55-1.0.2.zinst
+mysql_rpmserver_conf-0.0.1.zinst
+mysql_server-5.5.10.7.zinst
+mysql_server_test_tool-0.1.0.zinst
+```
+
 ### install
+* `zinst find`를 통해 설치가능한 package가 확인되면 해당 package를 `install` 명령을 통해 설치가 가능합니다.
+```
+$ zinst i hwconfig-1.3.3.zinst
+```
+
+* 버젼 명시 없이, 최신 pacakge로 설치를 원할 시, `-stable` option을 통해 버젼명 생략이 가능합니다.
+```
+$ zinst i hwconfig -stable
+```
+
+* 한번에 여러 package를 설치 할 수 있으며, 상호 의존성이 있는 package에 대해서는 정렬 순서를 지켜야 합니다.
+* 이때, `-stable` option을 통해 자동 정렬 할 수 있습니다.
+```
+$ zinst i sudo_user_test002-0.0.1.zinst user_test002-0.0.1.zinst -stable
+```
+
+* 위와 같은 조합으로 대량의 서버군에 설치를 진행 할 수 있습니다.
+```
+$ zinst i sudo_user_test002-0.0.1.zinst user_test002-0.0.1.zinst -stable -H web_hosts.list
+```
+
 ### list
+* 
+
 ### remove
 
 ## 패키지 제작하기
