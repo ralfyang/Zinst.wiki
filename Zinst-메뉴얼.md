@@ -1,6 +1,51 @@
 # Zinst 메뉴얼
 ## 개요
-* zinst는 
+* zinst는 분산된 서버군의 효율적인 관리와 제어를 위해 개발 되었습니다. 예를 들어 특정 리눅스 장비 하나를 관리용도의 메니저 서버로 구성 한 다음, 해당 서버에서 다른 서버로 ssh를 통해 접속이 가능하다면, 한번의 명령어를 바탕으로 복수개의 서버를 관리 할 수 있습니다.
+ * 예) 192.168.1.101 서버부터 192.168.1.199 까지 하드웨어 스펙을 확인하는 command 
+``` 
+$ zinst ssh '/data/bin/hwconfig -c' -h 192.168.1.1[01-99]
+```
+
+* Zinst는 리눅스 시스템 운영에 필수적으로 사용되는 명령어를 기반으로, 작업을 간단하게 처리 할 수 있도록 제작 되었습니다.
+ * 예) Load-balancer에 해당 서버를 등록하기 위해 Virtual IP를 loopback으로 등록하는 작업
+```
+$ zinst set vipctl.vips=192.168.2.10
+$ zinst start vipctl
+
+$ ifconfig 
+lo:test1  Link encap:Local Loopback  
+          inet addr:192.168.10.100  Mask:255.255.255.255
+          UP LOOPBACK RUNNING  MTU:65536  Metric:1
+```
+* 위 예제와 같은 결과를 얻기 위해 직접 리눅스 명령어를 사용하게 된다면 많은 과정을 거치게 됩니다. 또한 해당 설정 내역에 관련하여 동적으로 관리가 힘들 수도 있습니다.
+* 위 내용과 같이 해당 리눅스 시스템에 구성되어있는 zinst set 값은 아래와 같이 확인이 가능 합니다.
+```
+$ zinst set
+vipctl.name=DEFAULT
+vipctl.onboot=yes
+vipctl.DIR=/data/src/html
+vipctl.Check_file=l4-check.html
+hwconfig.nameserver1=8.8.8.8
+hwconfig.nameserver2=168.126.63.1
+vipctl.vips=192.168.2.10
+server_default_setting.name1=8.8.8.8
+server_default_setting.name2=211.44.62.40
+.
+.
+.
+```
+* 동일 VIP를 사용하는 다수의 시스템(192.168.2.101~192.168.2.110)의 loopback을 동시에 관리 하기 위해 아래와 같이 활용이 가능 합니다.
+```
+$ zinst set vipctl.vips=192.168.2.10 -h 192.168.1.1[01-10]
+$ zinst start vipctl -h 192.168.1.1[01-10]
+```
+* 이처럼, zinst는 특정 리눅스 장비의 개별 관리에서 부터 복수개 이상의 서버군을 관리하는 목적으로 만들어졌습니다.
+* ip범위 또는 host명의 범위(예 web101.test.com ~ web110.test.com)를 정규표현식 형태로 입력받아 수많은 서버 장비를 관리 할 수 있습니다.
+* 마찬가지로 다양한 서버군에 대해 file의 복사, Daemon의 stop/start/restart 등을 수행 할 수 있으며, Crontab의 확인/수정, 특정 작업을 위해 제작한 스크립트를 패키지화 하여 설치/제거/설정변경 등을 수행 할 수 있습니다.
+* 일련의 모든 작업은 history에 기록이 되어 작업 tracking이 가능합니다.
+
+
+
 
 ## 시작하기
 ### Download & install
