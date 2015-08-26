@@ -58,7 +58,19 @@ curl -sL bit.do/online-install | sh
  * RedHat계열의 OS의 경우, yum을 통한 sudo 설치가 가능하나, Ubuntu 또는 Darwin의 경우는 그에 맞게 설치 command를 수정 하여 진행 해야 합니다.
  * 참고로, zinst 자체는 bash가 설치 된 모든 Linux, Unix 등에서 사용이 가능하나, 작업을 위한 일부 명령어(curl, bc, awk, sed, echo, printf, tar)는 OS 및 해당 명령어의 Version에 따라 다르게 출력 될 수 있습니다.
 
+* github.io를 통해 설치 가능한 package를 적용하는 경우가 아닌, 자체적인 Package repository를 구축하고자 할 경우 아래와 같이 github의 source를 clone하여 사용 할 수 있습니다.
+```
+$ git clone https://github.com/goody80/Ralf_Dev.git
+$ cd Ralf_Dev/1_zinst_starters_package/
+$ install.sh
+```
+* 자체 repository를 구축 시, Apache web server가 설치됩니다.
+
 ### zinst help
+* zinst는 별도의 `man-page`가 없습니다. 이는 zinst 명령어의 확산성을 위한 사상에서 시작합니다.
+* A라는 서버에 zinst 명령을 통해 B라는 서버로 작업을 수행 시, `zinst` file은 자동으로 B 서버에 복제가 되어 업무를 수행합니다.
+
+
 ### self-config
 
 ## 원격 시스템군 관리하기
