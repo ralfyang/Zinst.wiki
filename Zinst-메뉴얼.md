@@ -21,9 +21,8 @@ $ zinst stop vipctl
 $ ifconfig lo:DEFAULT
 lo:DEFAULT Link encap:Local Loopback  
           UP LOOPBACK RUNNING  MTU:65536  Metric:1
-
-
 ```
+
 * 위 예제와 같은 결과를 얻기 위해 직접 리눅스 명령어를 사용하게 된다면 많은 과정을 거치게 됩니다. 또한 해당 설정 내역에 관련하여 동적으로 관리가 힘들 수도 있습니다.
 * 위 내용과 같이 해당 리눅스 시스템에 구성되어있는 zinst set 값은 아래와 같이 확인이 가능 합니다.
 ```
