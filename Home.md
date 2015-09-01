@@ -1,17 +1,3 @@
-![http://ralfyang.com](http://ts.daumcdn.net/custom/blog/164/1648795/skin/images/zinst_logo_sml.png)
-* Requires: BASH, SSH, curl, wget, bc
-* Feel free to contact me if you have any Question :) (한국어 지원)
-* Contact: goody80762@gmail.com or ralf.yang@gsshop.com
-* Links:
- * [Download Starters package file on dropox.com ](http://m-gs.kr/8Yq)
- * [Zinst Basic lecture via Youtube](https://youtu.be/30PNiJMJAgw)
- * [Slide Share](http://www.slideshare.net/sprdd/zinst-20140415)
- * [Zinst Presentation](https://db.tt/TMrEqt2X)
- * [Official Home](http://ralfyang.com)
- * [*Link: zinst packages repository in github*](https://github.com/goody80/Zinst_packages)
-
-
-
 # Zinst
 ## What is the Zinst ?
 ### zinst?
@@ -234,4 +220,3 @@ zinst self-update					: zinst command update( *Requires: Package dist server mus
 zinst help						: Detail view the help  
 
 </pre>
-
