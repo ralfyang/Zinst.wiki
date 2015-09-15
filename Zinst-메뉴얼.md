@@ -530,22 +530,21 @@ removed directory: `/data/vault/Source/vipctl-1.0.5'
 ![예제](http://cfile30.uf.tistory.com/image/236ED54B55F7C6611CF52E)
 
 ### Zicf 구조
-* Package 기본 정보
-* `PACKAGENAME`: 해당 Package의 이름이며, zicf파일과 같아야 합니다.
- * vipctl.zicf 일 경우, 해당 `PACKAGENAME`은 vipctl이 됩니다.
+#### Package 기본 정보
+* `PACKAGENAME`: 해당 Package의 이름이며, zicf파일과 같아야 합니다. vipctl.zicf 일 경우, 해당 `PACKAGENAME`은 vipctl이 됩니다.
 * `VERSION`: 현재 Package의 Version을 나타내며 0.1.2와 같이 점 세개로 Major-Minor를 update를 구분 합니다.
 * `AUTHORIZED`: Package의 제작자 또는 최종 수정자의 email을 입력합니다.
 * `DESCRIPTION`: 해당 Package에 대한 간단한 내용을 기록합니다.
-* CUSTODIAN`: 해당 Package의 관리 책임이 있는 Group을 지정합니다.
+* `CUSTODIAN`: 해당 Package의 관리 책임이 있는 Group을 지정합니다.
 
-### Global 권한설정
+#### Global 권한설정
 * 해당 부분은 Default로 적용되는 Global Permission을 지정합니다.
 * File의 경로 설정 부분에서 File별로 세부 권한 할당이 가능하며, 권한 할당이 없이 `-` 처리 할 시 Default값으로 해당 Global Permission을 따르게 됩니다.
  * OWNER: 권한이 있는 Default user 
  * GROUP = 권한이 있는 Default group
  * PERM = File의 기본 Permission을 지정하며, 8진수로 권한을 설정 합니다.(예. User 및 Group의 모든권한 및 모든사용자의 읽고,실행 할 수 있는 권한: 775)
 
-### 개별 파일 설정
+#### 개별 파일 설정
 * 개별 파일의 설정은 순서에 따라 아래와 같습니다.
  * 첫번째 단락: Option type을 지정하며, 대문자로 FILE, CONF, SYMB, CRON을 지정 할 수 있습니다.
   * FILE: 복사되는 static한 file 입니다.
@@ -560,7 +559,7 @@ removed directory: `/data/vault/Source/vipctl-1.0.5'
  * 설치 목적지 경로: 파일이 복사되어야 할 대상 경로
  * Packaging을 위한 소스 경로: Package 제작을 위해 현재 zicf 파일이 있는 위치에서 확인 가능한 Source 경우
 
-### 부과설정
+#### 부과설정
 * 변경 가능한 Configure 값의 Default값을 할당 합니다. 
  * ZINST set [변수명] [Default 값]
 * Package 의존성을 위해, 해당 Package 설치 전에 설치되어야 하는 Package를 지정 해 줍니다.
