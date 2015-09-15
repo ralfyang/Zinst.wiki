@@ -1053,6 +1053,25 @@ Zinst version 4.2.7
 
 ## Zinst 내부구조
 ### 디렉토리
+* Default 디렉토리를 `/data`로 했을 경우 아래와 같은 디렉토리 구조를 가집니다.
+```bash
+/data
+ ├ bin: Zinst Package 설치를 통해 실행 파일이 저장되는 위치
+ ├ conf: Zinst Package 설치를 통해 설정 파일이 저장되는 위치
+ ├ dist: 자체 Repository를 구축 했을 시, Package를 저장하는 공간
+   ├ checker: zinst package 설치 전 의존성 및 상세 정보를 검토하기 위한 zicf 원격 저장소
+   └ track_110.52.164.250: track 기능 활성화 시, 해당 Repo에는 Package 설치 이력을 해당 repo server의 IP로 구분하여 저장함
+ ├ logs: 일반적으로 package를 통해 설치된 데몬이 운영시 log를 저장 하는 위치
+ ├ src: Package에 포함된 외부 파일 등을 임시로 저장하는 위치
+ ├ var: /var와 동일한 용도의 zinst 자체 var
+ ├ vault: Zinst 자체의 기능을 운영하기 위해 사용하는 Source 저장소
+   ├ Source: 삭제된 Package를 제외하고, 해당 서버에 설치되었던 package 이력을 모두 저장
+   └ zinst: zinst set 값을 기록하고 관리하는 위치
+    └ index: Package 설치전 의존성 확인을 위해 zicf를 다운받는 위치
+ ├ z: Application 및 Linux System을 컨트롤 하기 위해 /etc, /usr, /bin 등을 심볼릭으로 링크 한 경로
+ └ zinst: 설치된 zinst package의 최신 경로를 심볼릭으로 링크를 걸어둔 경로
+```
+
 ### Nas를 활용한 dist 디렉토리 구성방안
 ### 주요 Cron job
  * package_tracker
