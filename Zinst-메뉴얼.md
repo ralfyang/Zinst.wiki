@@ -546,11 +546,11 @@ removed directory: `/data/vault/Source/vipctl-1.0.5'
 
 #### 개별 파일 설정
 * 개별 파일의 설정은 순서에 따라 아래와 같습니다.
- * 첫번째 단락: Option type을 지정하며, 대문자로 FILE, CONF, SYMB, CRON을 지정 할 수 있습니다.
-  * FILE: 복사되는 static한 file 입니다.
-  * CONF: zinst set을 통해 설정을 변경 할 수 있게 하기 위해 CONF로 명시합니다.
-  * SYMB: file의 복사 없이, 이미 복사된 file을 기준으로 Symbolic link를 생성 할 수 있습니다.
-  * CRON: Crontab scheduler에 설정을 지정 할 수 있습니다.
+* 첫번째 단락: Option type을 지정하며, 대문자로 FILE, CONF, SYMB, CRON을 지정 할 수 있습니다.
+ * FILE: 복사되는 static한 file 입니다.
+ * CONF: zinst set을 통해 설정을 변경 할 수 있게 하기 위해 CONF로 명시합니다.
+ * SYMB: file의 복사 없이, 이미 복사된 file을 기준으로 Symbolic link를 생성 할 수 있습니다.
+ * CRON: Crontab scheduler에 설정을 지정 할 수 있습니다.
 * 권한설정 단락
  * File Permission: 권한설정을 8진수를 통해 설정 가능하며, default를 원할 시 `-`로 표기
  * File Owner: 유저권한 할당을 할 수 있으며, default를 원할 시 `-`로 표기
@@ -662,10 +662,98 @@ wget_custom
 
 ## 설치된 패키지 구성 관리하기
 ### sync
+* zinst는 package 설치 내역에 대한 revision을 별도 관리 합니다.
+* /[work_dir]/z/save 경로에는 설치에 따른 Package 구성 및 set 구성의 기록이 남아 있습니다.
+ * `work_dir`은 일반적으로 /data
+* `.save` file 형태이며, 아래와 같습니다.
+```
+$ cat /data/z/save/zinst-save.99
+
+# --- Last touched by ralf.yang      --- 
+# --- Last command " zinst i sshpass -stable " 
+# Date: 2015.09.15_13:27:31 
+#
+# zinst package installer all-configuration backup-list for the package restore
+Package install asciinema-1.1.1.zinst
+Package install docker_engine-1.7.1.zinst
+Package install git_tool-1.0.1.zinst
+Package install gs_nmap-0.0.1.zinst
+Package install gs_nodejs-0.0.1.zinst
+Package install gsshop_account_policy-1.0.7.zinst
+Package install gsshop_authorize_client-1.0.2.zinst
+Package install gsshop_httpd_conf_pkgdist-1.0.3.zinst
+Package install gsshop_httpd_server-2.4.12.zinst
+Package install hwconfig-1.3.3.zinst
+Package install ldap_server-1.0.5.zinst
+Package install libcgroup-0.4.0.zinst
+Package install linux_kernel-3.10.25.zinst
+Package install mysql_client_55-1.0.3.zinst
+Package install package_tracker-1.0.6.zinst
+Package install server_default_setting-1.2.8.zinst
+Package install sshpass-1.0.5.zinst
+Package install sudo_user_canopus-0.0.1.zinst
+Package install sudo_user_gravity-0.0.1.zinst
+Package install sudo_user_kim.so-0.0.1.zinst
+Package install sudo_user_parkdy-0.0.1.zinst
+Package install sudo_user_ralf.yang-0.0.2.zinst
+Package install sudo_user_vivek-0.0.1.zinst
+Package install user_account_creator-0.1.0.zinst
+Package install user_canopus-0.0.1.zinst
+Package install user_gravity-0.0.1.zinst
+Package install user_kim.so-0.0.1.zinst
+Package install user_parkdy-0.0.1.zinst
+Package install user_ralf.yang-0.0.2.zinst
+Package install user_vivek-0.0.1.zinst
+Package install zinst_making_tool-1.2.3.zinst
+- - - 
+Package setting server_default_setting.name1=8.8.8.8
+Package setting server_default_setting.name2=168.126.63.1
+Package setting package_tracker.RotateCycle=30
+Package setting package_tracker.Downcheck=14
+Package setting gsshop_authorize_client.BaseDN=dc=gravity,dc=gs
+Package setting zinst_making_tool.mailing=gsshop.com
+Package setting git_tool.Branch=gh-pages
+Package setting hwconfig.nameserver1=8.8.8.8
+Package setting hwconfig.nameserver2=168.126.63.1
+Package setting gsshop_httpd_conf_pkgdist.ServerName=package.dist.gsshop.com
+Package setting gsshop_httpd_conf_pkgdist.DocumentRoot=/data/dist
+Package setting ldap_server.BindDN="dc=gravity,dc=gs"
+Package setting gsshop_authorize_client.LDAPserver=192.168.59.104
+```
+* 위 save file을 통해 해당 시점에 마지막으로 실행 된 command와 설치가 된 이후의 package 및 설정의 내역을 기록하여 두었습니다.
+* 이를 바탕으로, package 및 set을 동기화 할 수 있습니다.
+* 아래 command를 통해 `zinst-save.99` 파일이 기록된 시점으로 package 구성을 동기화 할 수 있습니다.
+```
+$ zinst sync -file ./zinst-save.99
+
+=======================================================================================
+= Target list for remove                                                              =
+=======================================================================================
+> Package remove vipctl-1.0.5.zinst
+> Package setting vipctl.Check_file=l4-check.html
+> Package setting vipctl.DIR=/data/src/html
+> Package setting vipctl.name=DEFAULT
+> Package setting vipctl.onboot=yes
+> Package setting vipctl.vips=VIPS
+=======================================================================================
+
+=======================================================================================
+= Target list for install & setting                                                   =
+=======================================================================================
+< Package install sshpass-1.0.5.zinst
+=======================================================================================
+
+ === Package & setting will be install & remove as upper list. Are sure ? === [y / n]
+```
+
 ### restore
+* 위 sync option을 사용 했을 시, `save` 파일을 기준으로, 변경내역을 적용 해 주는 역할을 합니다.
+* 하지만 restore를 사용하면, 기존 package를 모두 삭제 후, `save` file을 기준으로 재설치를 진행 합니다.
+* 작업자가 직접 conf 파일등을 수정하여 이력 추적이 불가능한 상태에서 초기화 하는 용도로 `restore`를 사용 할 수 있습니다.
 
 ## 시스템 구성 관리하기
 ### set for configuration
+
 ### crontab
 
 ## 시스템 운영하기
