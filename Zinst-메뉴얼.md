@@ -303,11 +303,16 @@ zinst help						: Detail view the help
 ### 명령어 입력 방식(DSL: Domain Specific Language)
 * zinst의 DSL은 편리 및 직관성을 위해 다양한 형태의 입력을 지원합니다.
 * 예를들어 install 또는 inst 또는 i 등으로 입력 하더라도 install 이라는 명령으로 인식하게 되어있습니다.
- * install: install, inst, i
- * remove: remove, rm
- * list: list, ls
- * history: history, hist
- * crontab: crontab, cront
+ * install: 
+  * install, inst, i
+ * remove: 
+  * remove, rm
+ * list: 
+  * list, ls
+ * history: 
+  * history, hist
+ * crontab: 
+  * crontab, cront
 
 ### self-config
 * Default 구성으로 zinst repository는 github.io을 사용합니다. 하지만 서비스 운영을 위해 자체 Package를 생성 및 관리하기 위한 목적으로 자체 repository를 구축 할 수 있습니다.
@@ -397,40 +402,88 @@ $ zinst i sudo_user_test002-0.0.1.zinst user_test002-0.0.1.zinst -stable -H web_
 * 설치 내역에 대한 확인은 아래와 같습니다.
 ```
 $ zisnt ls
+
+2015-08-19 19:48:55  -   asciinema-1.1.1
+2015-09-03 11:40:05  -   docker_engine-1.7.1
+2015-07-20 22:24:15  -   git_tool-1.0.1
+2015-06-10 15:56:37  -   gs_nmap-0.0.1
+2015-07-28 15:40:32  -   gs_nodejs-0.0.1
 ```
 * 위와 같이 설치된 package명과 버젼, 설치 일자등을 확인 할 수 있습니다.
 * 설치된 package수가 많아서 특정 package만 검색하고 싶을 경우 아래와 같이 특정 package명을 추가 해 주시면 됩니다.
 ```
 $ zinst ls vipctl
+
+2015-09-15 15:54:45  -   vipctl-1.0.5
 ```
 
 * 해당 Package의 구성 파일을 확인 할 수 있습니다.
 ```
 $ zinst ls -files vipctl
+
+/data/bin/vipctl
+/data/src/html/.status
+/data/var/status
+/data/conf/vipctl.conf
 ```
 
 * 위와 반대로 특정 file이 어떤 Package에 의해서 설치 되었는지 확인이 가능 합니다. 이때, 해당 file의 디렉토리명을 입력합니다.(상대경로 가능)
 ```
 $ zinst ls -files /data/bin/vipctl
+
+vipctl-1.0.5  <-------   /data/bin/vipctl
 ```
 
 * 해당 Package의 구성을 위한 인덱스 파일(zicf: Zinst Index Configuration File)의 내역을 확인 할 수 있습니다.
 ```
 $ zinst ls -zicf vipctl
+
+## Package infomation
+PACKAGENAME = vipctl
+VERSION = 1.0.5
+AUTHORIZED = ralf.yang@gsshop.com
+DESCRIPTION = 'Create the loopback and network startup for the vip grouping - update for status page'
+CUSTODIAN = gsshop-eit-team
+
+#Global setting of the files
+OWNER = root
+GROUP = wheel
+PERM = 775
+
+
+### Regular Syntax
+### Based root Directory = /data/
+.
+.
+.
 ```
 
 * 해당 Package의 의존성 Check를 할 수 있습니다.
 ```
-$ zinst ls -dep vipctl
+$ zinst ls -dep server_default_setting
+
+server_default_setting - package has a dependency with ( gsshop_account_policy )
 ```
-
-
 
 
 ### remove
 * 설치된 Package의 제거를 위해 remove를 사용 합니다.
 ```
 $ zinst remove vipctl
+
+removed `/data/bin/vipctl'
+removed `/data/src/html/.status'
+removed `/data/var/status'
+removed `/data/conf/vipctl.conf'
+removed `/data/zinst/vipctl'
+removed `/data/vault/Source/vipctl-1.0.5/bin/vipctl'
+removed `/data/vault/Source/vipctl-1.0.5/bin/vipctl.conf'
+removed directory: `/data/vault/Source/vipctl-1.0.5/bin'
+removed `/data/vault/Source/vipctl-1.0.5/status'
+removed `/data/vault/Source/vipctl-1.0.5/vipctl.zicf'
+removed `/data/vault/Source/vipctl-1.0.5/.file.list'
+removed directory: `/data/vault/Source/vipctl-1.0.5'
+########## vipctl-1.0.5 package has been removed ######## 
 ```
 
 
