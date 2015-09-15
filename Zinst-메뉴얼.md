@@ -884,7 +884,7 @@ $ zinst cront -u root -e
 
 ## 시스템 운영하기
 ### start/stop/restart
-* zinst는 daemon을 가동 할 수 있게 간단한 option으로 command를 전달 할 수 있습니다.
+* System Daemon을 가동 할 수 있도록 별도의 option을 통한 command를 지원 합니다.
 ```
 $ zinst start httpd
 ```
@@ -895,14 +895,161 @@ $ zinst start httpd
 $ zinst start httpd -h 192.168.33.1[1-5]
 ```
 
-
 ### on/off
+* 일부 Package의 기능상 구현을 위해 on/off command를 지원합니다.
+* vipctl의 경우, L4-status check 파일의 제어를 위해 on/off command를 사용 합니다.
+```
+$ zinst on vipctl
+
+ Status file - [ok]
+```
+
 ### history
+* Zinst를 통해 적용된 command는 `zinst hist`를 통해 조회가 가능합니다. 이때 출력을 원하는 줄 수를 입력하면 해당 숫자 만큼 출력합니다.
+```
+$ zinst hist 100
+2015.09.01_14:00:36	 ralf.yang      : + Install - user_canopus-0.0.1 -stable
+2015.09.01_14:00:37	 ralf.yang      : + Install - sudo_user_canopus-0.0.1 -stable
+2015.09.01_14:01:13	 ralf.yang      :  * setup  - gsshop_authorize_client.LDAPserver=192.168.59.104  
+2015.09.01_14:01:24	 ralf.yang      : # Daemon restart - ldap_client  
+			 ralf.yang      : #     - Daemon Not working: [ OK ] 
+2015.09.03_11:15:59	 ralf.yang      : # Daemon stop - docker  
+			 ralf.yang      : #     - Daemon Not working:  
+2015.09.03_11:16:09	 root           : # Daemon stop - docker  
+			 root           : #     - Daemon Working: /data/bin/docker: no process killed  
+2015.09.03_11:16:10	 ralf.yang      : - Remove  - docker_io-1.6.6  
+2015.09.03_11:16:30	 ralf.yang      : + Install - docker_engine-1.7.1 
+2015.09.03_11:17:15	 ralf.yang      : - Remove  - docker_engine-1.7.1  
+2015.09.03_11:17:32	 ralf.yang      : + Install - libcgroup-0.4.0 -stable
+2015.09.03_11:17:36	 ralf.yang      : + Install - docker_engine-1.7.1 -stable
+2015.09.03_11:17:41	 ralf.yang      : # Daemon start - docker  
+			 ralf.yang      : #     - Daemon Working: [ OK ]  
+2015.09.03_11:39:45	 ralf.yang      : # Daemon stop - docker  
+			 ralf.yang      : #     - Daemon Not working: [ OK ] 
+2015.09.03_11:40:07	 ralf.yang      : + Install - docker_engine-1.7.1 -same
+2015.09.03_11:40:17	 ralf.yang      : # Daemon start - docker  
+			 ralf.yang      : #     - Daemon Working: [ OK ]  
+2015.09.07_16:57:39	 ralf.yang      : # Daemon restart - httpd  
+			 ralf.yang      : #     - Daemon Working: [ OK ]  
+2015.09.08_09:10:27	 ralf.yang      : # Daemon start - docker  
+			 ralf.yang      : #     - Daemon Working: [ OK ]  
+2015.09.14_16:17:12	 canopus        : + Install - user_kim.so-0.0.1 
+2015.09.14_16:17:14	 canopus        : + Install - sudo_user_kim.so-0.0.1 
+2015.09.15_13:26:44	 ralf.yang      : + Install - sshpass-1.0.5 -stable
+2015.09.15_19:18:05	 ralf.yang      : # Daemon on - vipctl  
+			 ralf.yang      : #     - Daemon Not working:  Status file - [ok] 
+```
 
 ## 깊이 들어가보기
 ### getset
+* package를 설치하기 이전에, 해당 package가 설정 가능한 `set` 값이 어떤것인지 알고자 할때 사용합니다. 이때 해당 package의 version을 포함한 full-name을 입력해야 합니다.
+```
+$ zinst getset hwconfig-1.3.3.zinst
+
+hwconfig.nameserver1=211.44.62.40
+hwconfig.nameserver2=168.126.63.1
+```
+
 ### track
+* zinst private repository를 구축한 경우 사용이 가능한 command 입니다.
+* 자체적으로 zinst repo를 구축했을 시, 해당 repo를 통해 설치 된 package 및 적용 server에 대한 조회 및 내역 출력을 지원 합니다.
+```
+$ zinst track
+
+Package has been released to below list - Sort by ""
+====================================================================================================== 
+Host                           Package                                        Date                           
+======================================================================================================
+110.52.167.188                 gsshop_deploy_agent-0.0.9.zinst                 [06/Aug/2015:20:12:48]        
+110.52.167.224                 vipctl-1.0.5.zinst                              [06/Aug/2015:20:13:27]        
+110.52.167.224                 gsshop_deploy_agent-0.0.9.zinst                 [06/Aug/2015:20:13:29]        
+110.52.167.238                 vipctl-1.0.5.zinst                              [06/Aug/2015:20:14:06]        
+110.52.167.238                 gsshop_deploy_agent-0.0.9.zinst                 [06/Aug/2015:20:14:08]        
+110.52.167.161                 vipctl-1.0.5.zinst                              [06/Aug/2015:20:14:45]        
+110.52.167.161                 gsshop_deploy_agent-0.0.9.zinst                 [06/Aug/2015:20:14:46]        
+110.52.167.175                 vipctl-1.0.5.zinst                              [06/Aug/2015:20:15:19]        
+110.52.167.175                 gsshop_deploy_agent-0.0.9.zinst                 [06/Aug/2015:20:15:21]        
+110.52.167.189                 vipctl-1.0.5.zinst                              [06/Aug/2015:20:15:56]        
+110.52.167.189                 gsshop_deploy_agent-0.0.9.zinst                 [06/Aug/2015:20:15:57]        
+110.52.167.225                 vipctl-1.0.5.zinst                              [06/Aug/2015:20:16:31]        
+110.52.167.225                 gsshop_deploy_agent-0.0.9.zinst                 [06/Aug/2015:20:16:33]        
+110.52.167.239                 vipctl-1.0.5.zinst                              [06/Aug/2015:20:17:09]
+110.53.15.171                  vipctl-1.0.5.zinst                              [15/Sep/2015:18:14:48]        
+====================================================================================================== 
+```
+* 특정 Package 별로 sort 가능 합니다.
+```
+$ zinst track vipctl
+====================================================================================================== 
+Host                           Package                                        Date                           
+======================================================================================================
+110.52.167.161                 vipctl-1.0.5.zinst                              [06/Aug/2015:20:14:45]        
+110.52.167.175                 vipctl-1.0.5.zinst                              [06/Aug/2015:20:15:19]        
+110.52.167.189                 vipctl-1.0.5.zinst                              [06/Aug/2015:20:15:56]        
+110.52.167.225                 vipctl-1.0.5.zinst                              [06/Aug/2015:20:16:31]        
+110.52.167.239                 vipctl-1.0.5.zinst                              [06/Aug/2015:20:17:09]        
+====================================================================================================== 
+```
+
+* 특정 Host별 설치 내역 조회를 지원 합니다.
+```
+$ zinst track 110.52.167.189
+
+Package has been released to below list - Sort by "110.52.167.189"
+====================================================================================================== 
+Host                           Package                                         Date                           
+====================================================================================================== 
+110.52.167.189                 hwconfig-1.3.3.zinst                            [05/Aug/2015:12:20:23]        
+110.52.167.189                 server_default_setting-1.3.0.zinst              [05/Aug/2015:12:20:24]        
+110.52.167.189                 gsshop_account_policy-1.0.7.zinst               [05/Aug/2015:12:20:25]        
+110.52.167.189                 gsshop_authorize_client-1.0.6.zinst             [05/Aug/2015:12:20:27]        
+110.52.167.189                 hosts_file_creator-0.0.2.zinst                  [05/Aug/2015:20:07:09]        
+110.52.167.189                 gsshop_tomcat-7.0.33.zinst                      [06/Aug/2015:14:55:11]        
+110.52.167.189                 gsshop_jennifer_agent-0.0.2.zinst               [06/Aug/2015:14:55:17]        
+110.52.167.189                 gsshop_jennifer_conf-0.0.2.zinst                [06/Aug/2015:14:55:20]        
+110.52.167.189                 vipctl-1.0.5.zinst                              [06/Aug/2015:20:15:56]        
+======================================================================================================
+```
+
+* `-file=` option을 사용하여, package가 적용 된 Host를 sort하고 이것을 Hostlist로 저장 할 수 있습니다.
+```
+$ zinst track vipctl-1.0. -file=./aaa
+====================================================================================================== 
+Host                           Package                                        Date                           
+======================================================================================================
+110.52.167.161                 vipctl-1.0.5.zinst                              [06/Aug/2015:20:14:45]        
+110.52.167.175                 vipctl-1.0.5.zinst                              [06/Aug/2015:20:15:19]        
+110.52.167.189                 vipctl-1.0.5.zinst                              [06/Aug/2015:20:15:56]        
+110.52.167.225                 vipctl-1.0.5.zinst                              [06/Aug/2015:20:16:31]        
+110.52.167.239                 vipctl-1.0.5.zinst                              [06/Aug/2015:20:17:09]        
+====================================================================================================== 
+ Hostlist file has been created to ./aaa 
+======================================================================================================
+
+$ cat ./aaa
+
+110.52.167.161
+110.52.167.175
+110.52.167.189
+110.52.167.225
+110.52.167.239
+
+```
+* 출력된 Hostlist를 기반으로, update를 진행 해야하는 package가 적용 된 서버를 추출하여 별도 작업에 유용하게 사용 할 수 있습니다.
+```
+$ zinst i vipctl-1.0.7.zinst -H ./aaa
+```
+
 ### self-update
+* zinst 자체의 version을 update 관리 할 필요가 있습니다. 이때 아래와 같이 적용 합니다.
+```
+$ zinst self-update
+
+ Downloading...
+######################################################################## 100.0%
+ [:: 87471 byte has been downloaded ::]
+Zinst version 4.2.7
+```
 
 ## Zinst 내부구조
 ### 디렉토리
