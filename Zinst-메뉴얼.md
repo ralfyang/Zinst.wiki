@@ -461,39 +461,6 @@ $ zinst ls -dep server_default_setting
 server_default_setting - package has a dependency with ( gsshop_account_policy )
 ```
 
-
-### Crontab 조회 및 설정
-* 설치된 Package의 cron scheduler를 확인 할 수 있습니다.
-```
-$ zinst cront -u root -l
-
-##package_tracker-1.0.6 Cron Scheduler
-*/10 * * * * /data/bin/package_tracker  #package_tracker
-##package_tracker-1.0.6 Cron Scheduler
-01 05 * * * /data/bin/accesslog_rotate  #package_tracker
-##package_tracker-1.0.6 Cron Scheduler
-01 04 * * * /data/bin/track_purge.sh  #package_tracker
-##zinst_making_tool-1.2.3 Cron Scheduler
-0 7 * * * /data/bin/indexmaker.sh  #zinst_making_tool
-```
-
-* 설치된 Package의 cron scheduler를 수정 할 수 있습니다.
-
-```
-$ zinst cront -u root -e
-
-##package_tracker-1.0.6 Cron Scheduler
-*/10 * * * * /data/bin/package_tracker  #package_tracker
-##package_tracker-1.0.6 Cron Scheduler
-01 05 * * * /data/bin/accesslog_rotate  #package_tracker
-##package_tracker-1.0.6 Cron Scheduler
-01 04 * * * /data/bin/track_purge.sh  #package_tracker
-##zinst_making_tool-1.2.3 Cron Scheduler
-0 7 * * * /data/bin/indexmaker.sh  #zinst_making_tool
-~                                                                                            
-~
-```
-
 ### remove
 * 설치된 Package의 제거를 위해 remove를 사용 합니다.
 ```
@@ -750,14 +717,185 @@ $ zinst sync -file ./zinst-save.99
 * 위 sync option을 사용 했을 시, `save` 파일을 기준으로, 변경내역을 적용 해 주는 역할을 합니다.
 * 하지만 restore를 사용하면, 기존 package를 모두 삭제 후, `save` file을 기준으로 재설치를 진행 합니다.
 * 작업자가 직접 conf 파일등을 수정하여 이력 추적이 불가능한 상태에서 초기화 하는 용도로 `restore`를 사용 할 수 있습니다.
+```
+$ zinst restore -file ./zinst-save.107
+
+zinst install asciinema-1.1.1.zinst
+zinst install docker_engine-1.7.1.zinst
+zinst install git_tool-1.0.1.zinst
+zinst install gs_nmap-0.0.1.zinst
+zinst install gs_nodejs-0.0.1.zinst
+zinst install gsshop_account_policy-1.0.7.zinst
+zinst install gsshop_authorize_client-1.0.2.zinst
+zinst install gsshop_httpd_conf_pkgdist-1.0.3.zinst
+zinst install gsshop_httpd_server-2.4.12.zinst
+zinst install hwconfig-1.3.3.zinst
+zinst install ldap_server-1.0.5.zinst
+zinst install libcgroup-0.4.0.zinst
+zinst install linux_kernel-3.10.25.zinst
+zinst install mysql_client_55-1.0.3.zinst
+zinst install package_tracker-1.0.6.zinst
+zinst install server_default_set-1.2.8.zinst
+zinst install sudo_user_canopus-0.0.1.zinst
+zinst install sudo_user_gravity-0.0.1.zinst
+zinst install sudo_user_kim.so-0.0.1.zinst
+zinst install sudo_user_parkdy-0.0.1.zinst
+zinst install sudo_user_ralf.yang-0.0.2.zinst
+zinst install sudo_user_vivek-0.0.1.zinst
+zinst install user_account_creator-0.1.0.zinst
+zinst install user_canopus-0.0.1.zinst
+zinst install user_gravity-0.0.1.zinst
+zinst install user_kim.so-0.0.1.zinst
+zinst install user_parkdy-0.0.1.zinst
+zinst install user_ralf.yang-0.0.2.zinst
+zinst install user_vivek-0.0.1.zinst
+zinst install vipctl-1.0.5.zinst
+zinst install zinst_making_tool-1.2.3.zinst
+zinst set server_default_set.name1=8.8.8.8
+zinst set server_default_set.name2=168.126.63.1
+zinst set package_tracker.RotateCycle=30
+zinst set package_tracker.Downcheck=14
+zinst set gsshop_authorize_client.BaseDN=dc=gravity,dc=gs
+zinst set zinst_making_tool.mailing=gsshop.com
+zinst set git_tool.Branch=gh-pages
+zinst set hwconfig.nameserver1=8.8.8.8
+zinst set hwconfig.nameserver2=168.126.63.1
+zinst set gsshop_httpd_conf_pkgdist.ServerName=package.dist.gsshop.com
+zinst set gsshop_httpd_conf_pkgdist.DocumentRoot=/data/dist
+zinst set ldap_server.BindDN="dc=gravity,dc=gs"
+zinst set gsshop_authorize_client.LDAPserver=192.168.59.104
+zinst set vipctl.name=DEFAULT
+zinst set vipctl.vips=VIPS
+zinst set vipctl.onboot=yes
+zinst set vipctl.DIR=/data/src/html
+zinst set vipctl.Check_file=l4-check.html
+ 
+ Do you want to restore as these list ? [ y / n ]
+```
 
 ## 시스템 구성 관리하기
 ### set for configuration
+* zinst를 Package화 하여 관리했을때 가장 강점을 갖는 부분이 이 부분 입니다.
+* RPM과 다르게 zinst는 package를 Static하게만 관리 하지 않고, 동적으로 설정 변경이 가능하게 제작 되었습니다.
+* `zinst set`이라는 command를 통해 변경 가능한 list를 조회 할 수 있습니다.
+```
+$ zinst set
 
-### crontab
+package_tracker.RotateCycle=30
+package_tracker.Downcheck=14
+gsshop_authorize_client.BaseDN=dc=gravity,dc=gs
+zinst_making_tool.mailing=gsshop.com
+git_tool.Branch=gh-pages
+hwconfig.nameserver1=211.44.62.40
+hwconfig.nameserver2=168.126.63.1
+gsshop_httpd_conf_pkgdist.ServerName=package.dist.gsshop.com
+gsshop_httpd_conf_pkgdist.DocumentRoot=/data/dist
+ldap_server.BindDN="dc=gravity,dc=gs"
+gsshop_authorize_client.LDAPserver=192.168.59.104
+vipctl.name=DEFAULT
+vipctl.vips=VIPS
+vipctl.onboot=yes
+vipctl.DIR=/data/src/html
+vipctl.Check_file=l4-check.html
+```
+* Set list의 확인 후 해당 설정을 변경 할 수 있습니다. 이때, zicf에 명시된 `CONF` 파일을 찾아가서 자동으로 해당 설정을 변경 적용 합니다.
+```
+$ zinst set vipctl.vips=192.168.10.10
+
+vipctl.vips=192.168.10.10
+```
+* 위에서 보는것과 같이 `vipctl`은 package를 뜻하며, 그 뒤에 `.vips`는 해당 Package에서 지정한 Virtual IP를 무엇으로 받을 것인가 하는 변수를 뜻합니다. `=192.168.10.10`는 해당 변수에 할당 할 변수 값을 뜻합니다.
+* 위 작업을 통해서 설정이 아래와 같이 변경 되었습니다.
+```sh
+$ cat /data/conf/vipctl.conf
+
+name=DEFAULT
+vips=192.168.10.10
+onboot=yes
+DIR=/data/src/html
+Check_file=l4-check.html
+```
+* 해당 set 값일 미리 알고 있을시에는 package 설치 시, 작업을 동시에 실행 할 수 있습니다.
+```
+$ zinst i vipctl -stable -set vipctl.vips=192.168.10.10 -set vipctl.name=test
+
+===========================================================================
+| vipctl-1.0.5.zinst                                        | - Checked   |
+
+----- vipctl-1.0.5.zinst -----
+ Downloading...
+######################################################################## 100.0%
+ [:: 1896 byte has been downloaded ::]
+ vipctl-1.0.5 package install ==>>> 
+/data/bin/vipctl
+/data/src/html/.status
+/data/var/status
+ --- File Initializing ...
+ --- Permission Initializing ...
+ --- Setting the Group  ...
+vipctl-1.0.5 package has been installed
+vipctl.vips=192.168.10.10
+vipctl.name=test
+
+$ zinst set  |grep vipctl
+
+vipctl.onboot=yes
+vipctl.DIR=/data/src/html
+vipctl.Check_file=l4-check.html
+vipctl.vips=192.168.10.10
+vipctl.name=test
+```
+* 이처럼 설치와 함께 set 변경이 있을 경우 `-set`으로 구분지어 줍니다. 변경 하고자 하는 set이 많을 경우, 계속해서 `-set`을 붙여서 복수개의 설정을 변경 할 수 있습니다.
+* 위 설치 과정을 복수개의 서버에 적용 하고자 할 때에는 `-h` option을 사용하여 여러대의 장비에 적용 할 수 있습니다.
+```
+$ zinst i vipctl -stable -set vipctl.vips=192.168.10.10 -set vipctl.name=test -h 192.168.33.1[1-5]
+```
+
+### Crontab 조회 및 설정 관리
+* 설치된 Package의 cron scheduler를 확인 및 수정 할 수 있습니다.
+```
+$ zinst cront -u root -l
+
+##package_tracker-1.0.6 Cron Scheduler
+*/10 * * * * /data/bin/package_tracker  #package_tracker
+##package_tracker-1.0.6 Cron Scheduler
+01 05 * * * /data/bin/accesslog_rotate  #package_tracker
+##package_tracker-1.0.6 Cron Scheduler
+01 04 * * * /data/bin/track_purge.sh  #package_tracker
+##zinst_making_tool-1.2.3 Cron Scheduler
+0 7 * * * /data/bin/indexmaker.sh  #zinst_making_tool
+```
+
+* 수정 시
+```
+$ zinst cront -u root -e
+
+##package_tracker-1.0.6 Cron Scheduler
+*/10 * * * * /data/bin/package_tracker  #package_tracker
+##package_tracker-1.0.6 Cron Scheduler
+01 05 * * * /data/bin/accesslog_rotate  #package_tracker
+##package_tracker-1.0.6 Cron Scheduler
+01 04 * * * /data/bin/track_purge.sh  #package_tracker
+##zinst_making_tool-1.2.3 Cron Scheduler
+0 7 * * * /data/bin/indexmaker.sh  #zinst_making_tool
+~                                                                                            
+~
+```
 
 ## 시스템 운영하기
 ### start/stop/restart
+* zinst는 daemon을 가동 할 수 있게 간단한 option으로 command를 전달 할 수 있습니다.
+```
+$ zinst start httpd
+```
+* 위 command는 `sudo service httpd start` 형태로 전환되어 실행 됩니다.
+* 즉 /etc/init.d/ 하위에 있는 디렉토리에 있는 모든 daemon 관리 파일을 handling 할 수 있습니다.
+* 이때 `-h`또는 `-H` option을 통해 다수의 장비의 daemon을 한번에 관리 할 수 있게 해 줍니다.
+```
+$ zinst start httpd -h 192.168.33.1[1-5]
+```
+
+
 ### on/off
 ### history
 
