@@ -302,17 +302,12 @@ zinst help						: Detail view the help
 ```
 ### 명령어 입력 방식(DSL: Domain Specific Language)
 * zinst의 DSL은 편리 및 직관성을 위해 다양한 형태의 입력을 지원합니다.
-* 예를들어 install 또는 inst 또는 i 등으로 입력 하더라도 install 이라는 명령으로 인식하게 되어있습니다.
- * install: 
-  * install, inst, i
- * remove: 
-  * remove, rm
- * list: 
-  * list, ls
- * history: 
-  * history, hist
- * crontab: 
-  * crontab, cront
+* 예를들어 install 또는 inst 또는 i 등으로 입력 하더라도 install 이라는 명령으로 인식하게 되어있습니다
+ * install: install, inst, i
+ * remove: remove, rm
+ * list: list, ls
+ * history: history, hist
+ * crontab: crontab, cront
 
 ### self-config
 * Default 구성으로 zinst repository는 github.io을 사용합니다. 하지만 서비스 운영을 위해 자체 Package를 생성 및 관리하기 위한 목적으로 자체 repository를 구축 할 수 있습니다.
@@ -580,8 +575,90 @@ removed directory: `/data/vault/Source/vipctl-1.0.5'
 ```
 $ zinst i zinst_making_tool -stable
 ```
+* Package를 제작하고자 하는 디렉토리 경로에서 아래와 같이 입력 하여 Package 제작을 위한 zicf를 생성 해 줍니다.
+```
+$ pkg_gen make
+
+ === Please insert an information for the index file create ===
+ 
+ * [ Package name: Default=vipctl-1.0.5 ] =
+ ! Notice: You only can use a package name with Alphabet, Number, _(underscore) combination
+      
+ 
+ * [ Description] =
+
+ 
+ * [ Version: Default=0.0.1 ] = 
+
+ 
+ * [ Default Owner: Default=root ] = 
+
+ 
+ * [ Default Group: Default=wheel ] = 
+
+ 
+ * [ Defaut Permission: Default=664 ] = 
+
+ 
+ Do you need a some command when this pacakge removed ?
+ * [ y/n : Default=n ] = 
+
+ 
+ Do you have a required pacakge ?
+ * [ y/n : Default= n ]
+```
+* 위와 같이 기본적인 정보등을 대화식 입력으로 처리 합니다.
+
+### zinst_creator
+* 제작된 zicf 파일을 통해서 zinst package 제작을 진행 합니다.
+```
+$ zinst_creator vipctl.zicf 
+
+Making a package..... /data/vault/Source/vipctl-1.0.5/vipctl-1.0.5.zinst
+TOTAL: 0.120000 sec
+```
+* 이때 해당 zicf가 있는 경로에서 실행하며, 디렉토리 구문자는 사용하지 않습니다.(ex. /home/test/aaa.zicf -> cd /home/test;zinst_creatore aaa.zicf)
+
 
 ### rpm2zinst
+* 현재 설치가 된 RPM package를 zinst package로 con-version 할 수 있습니다.
+```
+$ rpm2zinst wget
+
+##############################################################################
+What you want package is wget-1.12-5.el6_6.1.x86_64 right? [ y / n ]
+##############################################################################
+y
+
+##############################################################################
+      wget-1.12-5.el6_6.1.x86_64.tgz package has been created
+##############################################################################
+ 
+ === Please insert an information for the index file create ===
+ 
+ * [ Package name: Default=wget-1.12-5.el6_6.1.x86_64 ] =
+ ! Notice: You only can use a package name with Alphabet, Number, _(underscore) combination
+wget_custom
+ 
+ * [ Description] =
+
+ 
+ * [ Version: Default=0.0.1 ] = 
+
+ 
+ * [ Default Owner: Default=root ] = 
+
+ 
+ * [ Default Group: Default=wheel ] = 
+
+ 
+ * [ Defaut Permission: Default=664 ] = 
+
+ 
+ Do you need a some command when this pacakge removed ?
+ * [ y/n : Default=n ] = 
+
+```
 
 ## 설치된 패키지 구성 관리하기
 ### sync
