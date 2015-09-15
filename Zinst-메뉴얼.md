@@ -1054,7 +1054,7 @@ Zinst version 4.2.7
 ## Zinst 내부구조
 ### 디렉토리
 * Default 디렉토리를 `/data`로 했을 경우 아래와 같은 디렉토리 구조를 가집니다.
-```bash
+```
 /data
  ├ bin: Zinst Package 설치를 통해 실행 파일이 저장되는 위치
  ├ conf: Zinst Package 설치를 통해 설정 파일이 저장되는 위치
@@ -1067,7 +1067,7 @@ Zinst version 4.2.7
  ├ vault: Zinst 자체의 기능을 운영하기 위해 사용하는 Source 저장소
    ├ Source: 삭제된 Package를 제외하고, 해당 서버에 설치되었던 package 이력을 모두 저장
    └ zinst: zinst set 값을 기록하고 관리하는 위치
-    └ index: Package 설치전 의존성 확인을 위해 zicf를 다운받는 위치
+     └ index: Package 설치전 의존성 확인을 위해 zicf를 다운받는 위치
  ├ z: Application 및 Linux System을 컨트롤 하기 위해 /etc, /usr, /bin 등을 심볼릭으로 링크 한 경로
  └ zinst: 설치된 zinst package의 최신 경로를 심볼릭으로 링크를 걸어둔 경로
 ```
