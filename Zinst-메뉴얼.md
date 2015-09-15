@@ -486,10 +486,22 @@ removed directory: `/data/vault/Source/vipctl-1.0.5'
 ########## vipctl-1.0.5 package has been removed ######## 
 ```
 
+* 의존성이 걸린 Pacakge를 삭제 시도 할 경우, 해당 Package를 바라보고 있는 pacakge를 먼저 삭제 해 주어야 합니다. 이때 `-force` option을 통해 의존성에 대한 문제를 무시하고 강제로 삭제 할 수 있습니다.
+* 위와 같은 부분은 권장하지 않는 부분이나, 때에 따라 필요 할 경우 제한적으로 사용 할 수 있습니다.
 
 
 ## 패키지 제작하기
 ### zicf(Zinst index configuration file)의 이해
+* RPM 제작에 사용되는 .spec 파일 처럼, zinst package도 file 및 configuration, command, cron scheduler를 위해 설명을 다루는 파일이 필요합니다.
+* 이 파일을 .zicf로 구분합니다.
+* zicf 파일은 package 설치 후 재사용이 가능하도록 package의 원천 Source를 저장하는 공간에 위치 합니다.
+ * 일반적으로 /data/vault/Source 하위에 위치
+* zinst Source 디렉토리에서 과거 설치가 이루어졌던 pacakge에 대한 내역을 확인 할 수 있으며, 당시 package를 zicf를 통해 다시 Build 할 수 있습니다.
+
+### zicf 예제
+![예제](http://cfile30.uf.tistory.com/image/236ED54B55F7C6611CF52E)
+
+
 ### pkg_gen
 ### rpm2zinst
 
