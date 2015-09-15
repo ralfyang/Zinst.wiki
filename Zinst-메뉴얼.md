@@ -466,6 +466,38 @@ server_default_setting - package has a dependency with ( gsshop_account_policy )
 ```
 
 
+### Crontab 조회 및 설정
+* 설치된 Package의 cron scheduler를 확인 할 수 있습니다.
+```
+$ zinst cront -u root -l
+
+##package_tracker-1.0.6 Cron Scheduler
+*/10 * * * * /data/bin/package_tracker  #package_tracker
+##package_tracker-1.0.6 Cron Scheduler
+01 05 * * * /data/bin/accesslog_rotate  #package_tracker
+##package_tracker-1.0.6 Cron Scheduler
+01 04 * * * /data/bin/track_purge.sh  #package_tracker
+##zinst_making_tool-1.2.3 Cron Scheduler
+0 7 * * * /data/bin/indexmaker.sh  #zinst_making_tool
+```
+
+* 설치된 Package의 cron scheduler를 수정 할 수 있습니다.
+
+```
+$ zinst cront -u root -e
+
+##package_tracker-1.0.6 Cron Scheduler
+*/10 * * * * /data/bin/package_tracker  #package_tracker
+##package_tracker-1.0.6 Cron Scheduler
+01 05 * * * /data/bin/accesslog_rotate  #package_tracker
+##package_tracker-1.0.6 Cron Scheduler
+01 04 * * * /data/bin/track_purge.sh  #package_tracker
+##zinst_making_tool-1.2.3 Cron Scheduler
+0 7 * * * /data/bin/indexmaker.sh  #zinst_making_tool
+~                                                                                            
+~
+```
+
 ### remove
 * 설치된 Package의 제거를 위해 remove를 사용 합니다.
 ```
@@ -501,8 +533,54 @@ removed directory: `/data/vault/Source/vipctl-1.0.5'
 ### zicf 예제
 ![예제](http://cfile30.uf.tistory.com/image/236ED54B55F7C6611CF52E)
 
+### Zicf 구조
+* Package 기본 정보
+* `PACKAGENAME`: 해당 Package의 이름이며, zicf파일과 같아야 합니다.
+ * vipctl.zicf 일 경우, 해당 `PACKAGENAME`은 vipctl이 됩니다.
+* `VERSION`: 현재 Package의 Version을 나타내며 0.1.2와 같이 점 세개로 Major-Minor를 update를 구분 합니다.
+* `AUTHORIZED`: Package의 제작자 또는 최종 수정자의 email을 입력합니다.
+* `DESCRIPTION`: 해당 Package에 대한 간단한 내용을 기록합니다.
+* CUSTODIAN`: 해당 Package의 관리 책임이 있는 Group을 지정합니다.
+
+### Global 권한설정
+* 해당 부분은 Default로 적용되는 Global Permission을 지정합니다.
+* File의 경로 설정 부분에서 File별로 세부 권한 할당이 가능하며, 권한 할당이 없이 `-` 처리 할 시 Default값으로 해당 Global Permission을 따르게 됩니다.
+ * OWNER: 권한이 있는 Default user 
+ * GROUP = 권한이 있는 Default group
+ * PERM = File의 기본 Permission을 지정하며, 8진수로 권한을 설정 합니다.(예. User 및 Group의 모든권한 및 모든사용자의 읽고,실행 할 수 있는 권한: 775)
+
+### 개별 파일 설정
+* 개별 파일의 설정은 순서에 따라 아래와 같습니다.
+ * 첫번째 단락: Option type을 지정하며, 대문자로 FILE, CONF, SYMB, CRON을 지정 할 수 있습니다.
+  * FILE: 복사되는 static한 file 입니다.
+  * CONF: zinst set을 통해 설정을 변경 할 수 있게 하기 위해 CONF로 명시합니다.
+  * SYMB: file의 복사 없이, 이미 복사된 file을 기준으로 Symbolic link를 생성 할 수 있습니다.
+  * CRON: Crontab scheduler에 설정을 지정 할 수 있습니다.
+* 권한설정 단락
+ * File Permission: 권한설정을 8진수를 통해 설정 가능하며, default를 원할 시 `-`로 표기
+ * File Owner: 유저권한 할당을 할 수 있으며, default를 원할 시 `-`로 표기
+ * File Group: 그룹권한 할당을 할 수 있으며, default를 원할 시 `-`로 표기
+* 경로 단락
+ * 설치 목적지 경로: 파일이 복사되어야 할 대상 경로
+ * Packaging을 위한 소스 경로: Package 제작을 위해 현재 zicf 파일이 있는 위치에서 확인 가능한 Source 경우
+
+### 부과설정
+* 변경 가능한 Configure 값의 Default값을 할당 합니다. 
+ * ZINST set [변수명] [Default 값]
+* Package 의존성을 위해, 해당 Package 설치 전에 설치되어야 하는 Package를 지정 해 줍니다.
+ * ZINST requires pkg [필요한 Package명]
+* Package 설치 후 최초로 실행 해 주어야 하는 명령어등을 추가 할 수 있습니다.
+ * COMM [shell command]
+
 
 ### pkg_gen
+* 위에서 다뤘던 zicf 파일에 대한 이해가 충분 할 경우, Package를 만드는데 어려움이 없을것입니다.
+* 하지만, 좀 더 쉬운 Package 제작을 위해 zicf를 자동으로 생성 해 주는 명령어가 있습니다.
+* `zinst_making_tool` Package 설치 후 사용 할 수 있습니다.
+```
+$ zinst i zinst_making_tool -stable
+```
+
 ### rpm2zinst
 
 ## 설치된 패키지 구성 관리하기
